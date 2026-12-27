@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Πραγματισμός2000</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=GFS+Neohellenic:wght@700&family=Noto+Sans&display=swap">
+<meta name="claude:search" content="Μια μικρή γλώσσα προγραμματισμού με ελληνικές εντολές. Γράφεις κώδικα, τον εκτελείς και βλέπεις το αποτέλεσμα σαν εκτύπωση σε μηχανογραφικό χαρτί.">
+<style>
+:root{--bg:#dfe6ee;--card:#fff;--ink:#14263d;--blue:#1d4fd7;--bar:#e3f2e6;--err:#b3261e;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1824;--card:#172536;--ink:#e4ecf5;--blue:#86a9ff;--bar:#1d3330;--err:#ff8d85;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1824;--card:#172536;--ink:#e4ecf5;--blue:#86a9ff;--bar:#1d3330;--err:#ff8d85;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:20px}
+h1{font-size:2rem;margin:0}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+button{font:inherit;padding:7px 14px;border:2px solid var(--blue);background:none;color:var(--blue);cursor:pointer}
+#run{background:var(--blue);color:var(--card);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:14px}
+textarea,pre{margin:0;width:100%;height:420px;padding:0 14px;border:0;background:var(--card);color:var(--ink);font:15px/24px ui-monospace,Consolas,monospace;overflow:auto}
+pre{background:repeating-linear-gradient(var(--card) 0 48px,var(--bar) 48px 96px) local;white-space:pre-wrap}
+.e{color:var(--err);font-weight:700}
+code{color:var(--blue)}
+:root{--bg:#f6f2fb;--card:#fff;--ink:#3b3356;--blue:#7058c4;--err:#b23a5b}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1d1a2a;--card:#2a2640;--ink:#ece8f8;--blue:#bcaaff;--err:#ff9db4}}
+:root[data-theme=dark]{--bg:#1d1a2a;--card:#2a2640;--ink:#ece8f8;--blue:#bcaaff;--err:#ff9db4}
+body{font-family:'Noto Sans',system-ui,sans-serif}
+header{display:flex;align-items:center;gap:14px}
+h1{font-family:'GFS Neohellenic',Georgia,serif;font-size:clamp(1.7rem,7vw,2.8rem);line-height:1.2;color:#3d2a78;background:#e4d7fb;border:2px solid #b9a1ee;border-radius:22px;padding:6px 22px;min-width:0;overflow-wrap:anywhere}
+button{border:0;border-radius:99px;background:var(--card);padding:9px 18px}
+textarea,pre{padding:16px 18px;border-radius:18px}
+pre{background:var(--card)}
+select{font:inherit;padding:9px 14px;border:0;border-radius:99px;background:var(--card);color:var(--blue);max-width:100%}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<header><svg width="56" height="56" viewBox="0 0 56 56" role="img" aria-label="Λογότυπο Πραγματισμός2000"><rect width="56" height="56" rx="18" fill="#7058c4"/><path d="M14 19h28M21 19v21M35 19v16q0 6 7 4" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg><h1>Πραγματισμός2000</h1></header>
+<p>Προγραμματισμός στα ελληνικά, χωρίς περιττά. Οι τόνοι στις εντολές είναι προαιρετικοί.</p>
+<div class="bar"><button id="run">Εκτέλεση</button><select id="ex" aria-label="Παραδείγματα"><option value="">20 παραδείγματα…</option></select><button id="open">Άνοιγμα αρχείου</button><button id="save" hidden>Αποθήκευση</button><input id="file" type="file" hidden><button id="help">Βοήθεια</button></div>
+<p id="msg" role="status"></p><div class="grid"><textarea id="src" spellcheck="false" aria-label="Κώδικας"></textarea><pre id="out" aria-live="polite"></pre></div>
+<p>Γράψε <code>βοήθεια</code> στον κώδικα ή πάτα το κουμπί για να δεις όλες τις εντολές.</p>
+</main>
+<script>
+const EX=`
+=== Γεια σου κόσμε
+γράψε "Γεια σου, κόσμε!"
+=== Πράξεις
+έστω α = 17
+έστω β = 5
+γράψε "Άθροισμα: " + (α + β)
+γράψε "Γινόμενο: " + α * β
+γράψε "Υπόλοιπο: " + α % β
+=== Τιμές με ΦΠΑ
+συνάρτηση με_φπα(ποσό)
+  δώσε ποσό * 1.24
+τέλος
+για i από 1 έως 5
+  γράψε i * 30 + "€ γίνεται " + με_φπα(i * 30) + "€"
+τέλος
+=== Άρτιοι και περιττοί
+για i από 1 έως 10
+  αν i % 2 == 0
+    γράψε i + " άρτιος"
+  αλλιώς
+    γράψε i + " περιττός"
+  τέλος
+τέλος
+=== Προπαίδεια του 7
+για i από 1 έως 10
+  γράψε "7 x " + i + " = " + 7 * i
+τέλος
+=== Άθροισμα 1 έως 100
+έστω σύνολο = 0
+για i από 1 έως 100
+  σύνολο = σύνολο + i
+τέλος
+γράψε σύνολο
+=== Παραγοντικό
+συνάρτηση παραγοντικό(ν)
+  αν ν <= 1
+    δώσε 1
+  τέλος
+  δώσε ν * παραγοντικό(ν - 1)
+τέλος
+γράψε παραγοντικό(6)
+=== Fibonacci
+έστω α = 0
+έστω β = 1
+για i από 1 έως 12
+  γράψε α
+  έστω επόμενο = α + β
+  α = β
+  β = επόμενο
+τέλος
+=== Πρώτοι αριθμοί
+συνάρτηση πρώτος(ν)
+  έστω δ = 2
+  όσο δ * δ <= ν
+    αν ν % δ == 0
+      δώσε 0
+    τέλος
+    δ = δ + 1
+  τέλος
+  δώσε 1
+τέλος
+για i από 2 έως 50
+  αν πρώτος(i) == 1
+    γράψε i
+  τέλος
+τέλος
+=== Μέγιστος κοινός διαιρέτης
+συνάρτηση μκδ(α, β)
+  αν β == 0
+    δώσε α
+  τέλος
+  δώσε μκδ(β, α % β)
+τέλος
+γράψε μκδ(84, 36)
+=== Αντίστροφη μέτρηση
+έστω ν = 10
+όσο ν > 0
+  γράψε ν
+  ν = ν - 1
+τέλος
+γράψε "Εκτόξευση!"
+=== Λίστα για ψώνια
+έστω ψώνια = ["ψωμί", "φέτα"]
+βάλε(ψώνια, "ελιές")
+για i από 0 έως μήκος(ψώνια) - 1
+  γράψε (i + 1) + ". " + ψώνια[i]
+τέλος
+=== Μέσος όρος βαθμών
+έστω βαθμοί = [15, 18, 12, 20, 17]
+έστω σ = 0
+για i από 0 έως μήκος(βαθμοί) - 1
+  σ = σ + βαθμοί[i]
+τέλος
+γράψε "Μέσος όρος: " + σ / μήκος(βαθμοί)
+=== Ο μεγαλύτερος
+έστω λ = [4, 91, 23, 57]
+έστω μέγ = λ[0]
+για i από 1 έως μήκος(λ) - 1
+  αν λ[i] > μέγ
+    μέγ = λ[i]
+  τέλος
+τέλος
+γράψε μέγ
+=== Ανάποδη λέξη
+έστω λέξη = "πράγμα"
+έστω ανάποδα = ""
+για i από 0 έως μήκος(λέξη) - 1
+  ανάποδα = λέξη[i] + ανάποδα
+τέλος
+γράψε ανάποδα
+=== Δέντρο με αστέρια
+έστω σειρά = "*"
+για i από 1 έως 6
+  έστω κενό = ""
+  για j από 1 έως 6 - i
+    κενό = κενό + " "
+  τέλος
+  γράψε κενό + σειρά
+  σειρά = σειρά + "**"
+τέλος
+=== FizzBuzz
+για i από 1 έως 30
+  αν i % 15 == 0
+    γράψε "FizzBuzz"
+  αλλιώς
+    αν i % 3 == 0
+      γράψε "Fizz"
+    αλλιώς
+      αν i % 5 == 0
+        γράψε "Buzz"
+      αλλιώς
+        γράψε i
+      τέλος
+    τέλος
+  τέλος
+τέλος
+=== Ανατοκισμός
+έστω ποσό = 1000
+για έτος από 1 έως 10
+  ποσό = ποσό * 1.03
+  γράψε "Έτος " + έτος + ": " + ποσό + "€"
+τέλος
+=== Δίσεκτα έτη
+για έτος από 2024 έως 2040
+  αν έτος % 4 == 0 και έτος % 100 != 0 ή έτος % 400 == 0
+    γράψε έτος
+  τέλος
+τέλος
+=== Πύργοι του Ανόι
+συνάρτηση ανόι(ν, από_στύλο, προς, βοηθός)
+  αν ν > 0
+    ανόι(ν - 1, από_στύλο, βοηθός, προς)
+    γράψε από_στύλο + " -> " + προς
+    ανόι(ν - 1, βοηθός, προς, από_στύλο)
+  τέλος
+τέλος
+ανόι(3, "Α", "Γ", "Β")`.split('\n=== ').slice(1).map(b=>{const i=b.indexOf('\n');return[b.slice(0,i),b.slice(i+1)]});
+const HELP=`ΕΝΤΟΛΕΣ ΤΗΣ ΠΡΑΓΜΑΤΙΣΜΟΣ2000
+
+έστω x = 5
+  Φτιάχνει νέα μεταβλητή.
+x = x + 1
+  Αλλάζει μεταβλητή που υπάρχει.
+γράψε "Γεια " + x
+  Εμφανίζει τιμή ή κείμενο.
+
+αν x > 3
+  γράψε "μεγάλο"
+αλλιώς
+  γράψε "μικρό"
+τέλος
+  Συνθήκη. Το αλλιώς είναι προαιρετικό.
+
+όσο x < 10
+  x = x + 1
+τέλος
+  Επαναλαμβάνει όσο ισχύει η συνθήκη.
+
+για i από 1 έως 3
+  γράψε i
+τέλος
+  Μετράει με βήμα 1, μαζί με το τελευταίο.
+
+συνάρτηση διπλό(a)
+  δώσε a * 2
+τέλος
+  Ορίζει συνάρτηση. Το δώσε επιστρέφει τιμή.
+  Κλήση: γράψε διπλό(4)
+
+έστω λ = [10, 20]
+  Λίστα. Το λ[0] είναι το πρώτο στοιχείο.
+μήκος(λ)
+  Πόσα στοιχεία έχει η λίστα.
+βάλε(λ, 30)
+  Προσθέτει στο τέλος της λίστας.
+
+Πράξεις: + - * / % (υπόλοιπο)
+Συγκρίσεις: == != < > <= >=
+Λογικά: και, ή, όχι
+Σχόλια: ό,τι ακολουθεί το #
+βοήθεια
+  Εμφανίζει αυτόν τον οδηγό.`;
+const norm=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
+let line=0,steps=0,depth=0,funcs,out;
+const fail=m=>{throw Error(m)};
+const tick=()=>{if(++steps>200000)fail('Πάρα πολλά βήματα. Μήπως ο βρόχος δεν τελειώνει;')};
+
+function lex(s){
+  const re=/\s*(?:(\d+(?:\.\d+)?)|"([^"]*)"|([\p{L}_][\p{L}\p{M}\p{N}_]*)|(==|!=|<=|>=|[-+*\/%<>()\[\],=])|(#.*)|(\S))/yu,t=[];
+  let m;
+  while((m=re.exec(s))){
+    if(m[1])t.push({n:+m[1]});else if(m[2]!==undefined)t.push({s:m[2]});
+    else if(m[3])t.push({w:m[3],k:norm(m[3])});else if(m[4])t.push({o:m[4]});
+    else if(m[6])fail('Άγνωστο σύμβολο: '+m[6]);
+  }
+  return t;
+}
+const LEVELS=[['η'],['και'],['==','!=','<','>','<=','>='],['+','-'],['*','/','%']];
+function expr(t,l=0){
+  if(l==LEVELS.length)return unary(t);
+  let a=expr(t,l+1);
+  while(t[0]&&LEVELS[l].includes(t[0].o||t[0].k)){
+    const x=t.shift(),op=x.o||x.k,b=expr(t,l+1);
+    a={op,a,b};
+  }
+  return a;
+}
+function expect(t,o){if(t.shift()?.o!==o)fail('Περίμενα '+o)}
+function list(t,end){
+  const r=[];
+  while(t[0]&&t[0].o!==end){r.push(expr(t));if(t[0]?.o!==',')break;t.shift()}
+  expect(t,end);return r;
+}
+function unary(t){
+  const x=t.shift();
+  if(!x)fail('Λείπει κάτι στο τέλος της γραμμής');
+  if(x.o==='-')return{neg:unary(t)};
+  if(x.k==='οχι')return{not:unary(t)};
+  let e;
+  if('n'in x)e={v:x.n};else if('s'in x)e={v:x.s};
+  else if(x.o==='('){e=expr(t);expect(t,')')}
+  else if(x.o==='[')e={list:list(t,']')};
+  else if(x.w){if(t[0]?.o==='('){t.shift();e={call:x.w,args:list(t,')')}}else e={id:x.w}}
+  else fail('Δεν περίμενα '+x.o);
+  while(t[0]?.o==='['){t.shift();e={at:e,i:expr(t)};expect(t,']')}
+  return e;
+}
+const whole=t=>{const e=expr(t);if(t.length)fail('Περισσεύει κείμενο στη γραμμή');return e};
+
+function parse(src){
+  const lines=src.split('\n');let i=0;
+  function block(inner){
+    const r=[];
+    while(i<lines.length){
+      line=++i;const t=lex(lines[i-1]);if(!t.length)continue;
+      const k=t[0].k,n={line};
+      if(k==='τελος'||k==='αλλιως'){if(!inner)fail('Περισσεύει '+t[0].w);return[r,k]}
+      const body=()=>{const[b,end]=block(true);if(end!=='τελος')fail('Περίμενα τέλος');return b};
+      if(k==='εστω'||t[1]?.o==='='){if(k==='εστω')t.shift();n.set=t.shift()?.w;n.decl=k==='εστω';expect(t,'=');n.e=whole(t)}
+      else if(k==='βοηθεια'&&t.length===1)n.help=true;
+      else if(k==='γραψε'){t.shift();n.print=whole(t)}
+      else if(k==='δωσε'){t.shift();n.ret=whole(t)}
+      else if(k==='αν'){t.shift();n.if=whole(t);const[a,end]=block(true);n.a=a;n.b=end==='αλλιως'?body():[]}
+      else if(k==='οσο'){t.shift();n.while=whole(t);n.a=body()}
+      else if(k==='για'){t.shift();n.for=t.shift()?.w;if(t.shift()?.k!=='απο')fail('Περίμενα από');n.from=expr(t);if(t.shift()?.k!=='εως')fail('Περίμενα έως');n.to=whole(t);n.a=body()}
+      else if(k==='συναρτηση'){t.shift();const name=t.shift()?.w;expect(t,'(');const p=list(t,')').map(x=>x.id);const f={p};funcs[name]=f;f.a=body();continue}
+      else n.do=whole(t);
+      r.push(n);
+    }
+    if(inner)fail('Λείπει ένα τέλος');
+    return[r];
+  }
+  return block(false)[0];
+}
+const show=v=>Array.isArray(v)?'['+v.map(show).join(', ')+']':v===true?'αληθές':v===false?'ψευδές':typeof v==='number'?String(+v.toFixed(8)):String(v);
+function scope(s,n){while(s&&!Object.hasOwn(s.v,n))s=s.up;return s||fail('Δεν ξέρω το όνομα '+n)}
+function ev(e,s){
+  tick();
+  if('v'in e)return e.v;
+  if(e.id)return scope(s,e.id).v[e.id];
+  if(e.list)return e.list.map(x=>ev(x,s));
+  if(e.neg)return-ev(e.neg,s);
+  if(e.not)return!ev(e.not,s);
+  if(e.at){const a=ev(e.at,s),i=ev(e.i,s);if(a?.[i]===undefined)fail('Δεν υπάρχει θέση '+i);return a[i]}
+  if(e.call){
+    const a=e.args.map(x=>ev(x,s)),k=norm(e.call);
+    if(k==='μηκος')return a[0].length;
+    if(k==='βαλε'){a[0].push(a[1]);return a[0]}
+    const f=funcs[e.call]||fail('Δεν υπάρχει συνάρτηση '+e.call);
+    if(a.length!==f.p.length)fail(e.call+': θέλει '+f.p.length+' τιμές');
+    if(++depth>500)fail('Πολύ βαθιά αναδρομή');
+    const r=run(f.a,{v:Object.fromEntries(f.p.map((p,i)=>[p,a[i]])),up:s.root,root:s.root});
+    depth--;return r?r.val:0;
+  }
+  const a=ev(e.a,s);
+  if(e.op==='και')return a&&ev(e.b,s);
+  if(e.op==='η')return a||ev(e.b,s);
+  const b=ev(e.b,s);
+  switch(e.op){
+    case'+':return typeof a==='string'||typeof b==='string'?show(a)+show(b):a+b;
+    case'-':return a-b;case'*':return a*b;
+    case'/':return b===0?fail('Διαίρεση με το μηδέν'):a/b;
+    case'%':return a%b;case'==':return a===b;case'!=':return a!==b;
+    case'<':return a<b;case'>':return a>b;case'<=':return a<=b;default:return a>=b;
+  }
+}
+function run(b,s){
+  for(const n of b){
+    line=n.line;tick();let r;
+    if(n.help){out.push(HELP);if(out.length>2000)fail('Πάρα πολλές γραμμές εξόδου')}
+    else if(n.set){const v=ev(n.e,s);(n.decl?s:scope(s,n.set)).v[n.set]=v}
+    else if(n.print){out.push(show(ev(n.print,s)));if(out.length>2000)fail('Πάρα πολλές γραμμές εξόδου')}
+    else if(n.ret)return{val:ev(n.ret,s)};
+    else if(n.if)r=run(ev(n.if,s)?n.a:n.b,s);
+    else if(n.while){while(!r&&ev(n.while,s)){tick();r=run(n.a,s)}}
+    else if(n.for){const to=ev(n.to,s);for(let i=ev(n.from,s);!r&&i<=to;i++){tick();s.v[n.for]=i;r=run(n.a,s)}}
+    else ev(n.do,s);
+    if(r)return r;
+  }
+}
+const $=id=>document.getElementById(id);
+function go(range){
+  funcs=Object.create(null);out=[];steps=depth=line=0;let err='';
+  try{const s={v:Object.create(null)};s.root=s;let code=$('src').value;
+    if(Array.isArray(range)){const all=code.split('\n');try{parse(code)}catch(e){}line=0;code='\n'.repeat(range[0])+all.slice(range[0],range[1]+1).join('\n')}
+    run(parse(code),s)}
+  catch(e){err='Γραμμή '+line+': '+(e instanceof RangeError?'Πολύ βαθιά αναδρομή':e.message)}
+  $('out').textContent=out.join('\n')+(out.length?'\n':'');
+  if(err){const d=document.createElement('span');d.className='e';d.textContent=err;$('out').append(d)}
+  try{localStorage.setItem('pr2000',$('src').value)}catch(e){}
+}
+$('run').onclick=go;
+let timer,last='';
+document.addEventListener('selectionchange',()=>{
+  clearTimeout(timer);
+  timer=setTimeout(()=>{
+    const t=$('src'),a=t.selectionStart,b=t.selectionEnd;
+    if(document.activeElement!==t)return;
+    if(a===b){last='';return}
+    const row=i=>t.value.slice(0,i).split('\n').length-1,r=[row(a),row(b-1)],key=a+':'+b;
+    if(key===last||!t.value.slice(a,b).trim())return;
+    last=key;go(r);
+    $('msg').textContent='Έτρεξαν οι επιλεγμένες γραμμές '+(r[0]+1)+' έως '+(r[1]+1)+'.';
+  },700);
+});
+$('help').onclick=()=>{$('out').textContent=HELP;$('out').scrollTop=0};
+EX.forEach(([n],i)=>$('ex').add(new Option(i+1+'. '+n,i)));
+$('ex').onchange=()=>{const v=$('ex').value;if(v!==''){$('src').value=EX[v][1];name='πρόγραμμα';go()}};
+let name='πρόγραμμα',dl;
+async function load(f){
+  if(!f)return;
+  if(f.size>100000){$('msg').textContent='Το αρχείο είναι πολύ μεγάλο.';return}
+  $('src').value=(await f.text()).replace(/^\uFEFF/,'').replace(/\r/g,'');
+  name=f.name.replace(/(\.πραγματισμ[οό]ς2000)?(\.txt)?$/iu,'');
+  $('msg').textContent='Άνοιξε: '+f.name;go();
+}
+$('open').onclick=()=>$('file').click();
+$('file').onchange=()=>{load($('file').files[0]);$('file').value=''};
+$('src').ondragover=e=>e.preventDefault();
+$('src').ondrop=e=>{if(e.dataTransfer.files.length){e.preventDefault();load(e.dataTransfer.files[0])}};
+window.claude?.use('downloads').then(d=>{dl=d;$('save').hidden=!d});
+$('save').onclick=async()=>{
+  try{await dl.save({filename:name+'.πραγματισμος2000.txt',data:$('src').value});$('msg').textContent='Αποθηκεύτηκε.'}
+  catch(e){$('msg').textContent='Το αρχείο δεν αποθηκεύτηκε.'}
+};
+$('src').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))go()};
+let saved;try{saved=localStorage.getItem('pr2000')}catch(e){}
+$('src').value=saved||EX[2][1];go();
+</script>
+</body>
+</html>
